@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAMPD — Fidélité Digitale Cafés &amp; Restaurants</title>
+  <style>
+    :root {
+      --bg: #f6f1ea;
+      --surface: #fffdf9;
+      --surface-alt: #efe6da;
+      --ink: #231812;
+      --muted: #705c4f;
+      --espresso: #3b2314;
+      --caramel: #c86d2d;
+      --caramel-dark: #a6541c;
+      --sage: #2d7a53;
+      --danger: #b4362c;
+      --border: #e3d6c5;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(35, 24, 18, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2b180e 0%, #4b2b18 100%);
+      color: #fff9f2;
+      padding: 18px 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--caramel);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 13px;
+      color: #e6d5c3;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 22px auto;
+      padding: 0 20px 40px;
+    }
+
+    .toast {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+    .toast.show { display: flex; justify-content: space-between; align-items: center; }
+    .toast.ok { background: #e8f6ee; color: #1b5b3a; border-color: #a9dfc0; }
+    .toast.err { background: #fdecea; color: #8c2219; border-color: #f4b7b1; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--espresso);
+      color: #fff;
+      border-color: var(--espresso);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    .grid-forms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--espresso);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(200, 109, 45, 0.35);
+      border-color: var(--caramel);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary { background: var(--caramel); color: #fff; }
+    .btn-primary:hover { background: var(--caramel-dark); }
+    .btn-dark { background: var(--espresso); color: #fff; }
+    .btn-sage { background: var(--sage); color: #fff; }
+    .btn-outline { background: var(--surface-alt); color: var(--espresso); }
+    .btn-sm { padding: 7px 12px; font-size: 13px; }
+
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    /* Carte numérique client */
+    .loyalty-card {
+      background: linear-gradient(145deg, #2b180e 0%, #52301b 100%);
+      color: #fff9f2;
+      border-radius: 18px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(43, 24, 14, 0.22);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(200, 109, 45, 0.3);
+      border: 1px solid rgba(200, 109, 45, 0.6);
+      color: #ffd9ba;
+      margin-bottom: 8px;
+    }
+
+    .card-balance {
+      font-size: 30px;
+      font-weight: 900;
+      margin: 6px 0 2px;
+    }
+
+    .qr-box {
+      background: #fff;
+      padding: 8px;
+      border-radius: 12px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .qr-box img {
+      display: block;
+      width: 112px;
+      height: 112px;
+    }
+
+    .qr-code-text {
+      color: var(--espresso);
+      font-size: 10px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .stamp-slot {
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .stamp-slot.filled {
+      border-style: solid;
+      border-color: #f4b17b;
+      background: rgba(200, 109, 45, 0.35);
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e78a44, #ffd29d);
+      transition: width 0.25s ease;
+    }
+
+    .reward-list, .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .badge-earn {
+      color: var(--sage);
+      font-weight: 800;
+    }
+
+    .badge-redeem {
+      color: var(--caramel-dark);
+      font-weight: 800;
+    }
+
+    .hidden { display: none; }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo-badge">S</div>
+        <div>
+          <h1>STAMPD</h1>
+          <p>Plateforme Java de fidélité digitale — Cafés &amp; Restaurants</p>
+        </div>
+      </div>
+      <div class="stats-bar" id="statsBar">
+        <span class="stat-pill">Chargement...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast" role="status">
+      <span id="toastMsg"></span>
+      <button class="btn btn-sm btn-outline" onclick="hideToast()">OK</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('pos', this)">Caisse &amp; Carte QR</button>
+      <button class="tab-btn" onclick="switchTab('manage', this)">Créer (Cafés, Clients, Cartes)</button>
+      <button class="tab-btn" onclick="switchTab('history', this)">Historique Global</button>
+    </div>
+
+    <!-- ONGLET 1 : CAISSE POS + APERÇU CARTE QR -->
+    <section id="tab-pos" class="grid-2">
+      <div class="panel">
+        <h2>
+          <span>Terminal Caisse / Scan QR</span>
+          <span class="muted">API Java REST</span>
+        </h2>
+
+        <div class="field">
+          <label for="cardSelector">Sélectionner une carte client</label>
+          <select id="cardSelector" onchange="onSelectCard()"></select>
+        </div>
+
+        <div class="field">
+          <label for="qrInput">Code QR scanné (ou ID carte)</label>
+          <div class="row">
+            <input id="qrInput" type="text" placeholder="Ex: STAMPD-CARD-1001" style="flex:1" />
+            <button class="btn btn-outline" onclick="selectByQrInput()">Charger</button>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0" />
+
+        <div class="field">
+          <label id="earnLabel" for="earnAmount">Nombre de tampons / Montant en DT</label>
+          <div class="row">
+            <input id="earnAmount" type="number" min="1" value="1" style="width:110px" />
+            <input id="earnNote" type="text" placeholder="Note optionnelle (ex: Espresso)" style="flex:1" />
+            <button class="btn btn-primary" onclick="submitEarn()">Créditer</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn btn-sm btn-outline" onclick="quickEarn(1)">+1 rapide</button>
+            <button class="btn btn-sm btn-outline" onclick="quickEarn(5)">+5</button>
+            <button class="btn btn-sm btn-outline" onclick="quickEarn(20)">+20</button>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0" />
+
+        <h3 style="margin:0 0 8px;font-size:15px">Récompenses de l'établissement</h3>
+        <div id="rewardsContainer" class="reward-list"></div>
+      </div>
+
+      <div class="panel">
+        <h2>
+          <span>Carte Digitale Client</span>
+          <span class="muted" id="cardIdBadge">—</span>
+        </h2>
+        <div id="cardPreview"></div>
+
+        <h3 style="margin:18px 0 8px;font-size:15px">Transactions de cette carte</h3>
+        <div id="cardTxList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : GESTION -->
+    <section id="tab-manage" class="grid-forms hidden">
+      <div class="panel">
+        <h2>1. Nouvel Établissement</h2>
+        <div class="field">
+          <label>Nom du café / restaurant</label>
+          <input id="estName" placeholder="Ex: Café des Délices" />
+        </div>
+        <div class="field">
+          <label>Catégorie</label>
+          <select id="estCat">
+            <option value="Café">Café</option>
+            <option value="Restaurant">Restaurant</option>
+            <option value="Pâtisserie">Pâtisserie</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ville</label>
+          <input id="estCity" placeholder="Ex: Sousse" />
+        </div>
+        <button class="btn btn-dark" onclick="createEstablishment()">Ajouter l'établissement</button>
+      </div>
+
+      <div class="panel">
+        <h2>2. Nouvelle Récompense</h2>
+        <div class="field">
+          <label>Établissement</label>
+          <select id="rewEst"></select>
+        </div>
+        <div class="field">
+          <label>Titre de la récompense</label>
+          <input id="rewTitle" placeholder="Ex: 1 Jus Frais Offert" />
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1">
+            <label>Type requis</label>
+            <select id="rewType">
+              <option value="STAMPS">Tampons (STAMPS)</option>
+              <option value="POINTS">Points (POINTS)</option>
+            </select>
+          </div>
+          <div class="field" style="width:120px">
+            <label>Coût</label>
+            <input id="rewCost" type="number" min="1" value="8" />
+          </div>
+        </div>
+        <button class="btn btn-dark" onclick="createReward()">Créer la récompense</button>
+      </div>
+
+      <div class="panel">
+        <h2>3. Nouveau Client</h2>
+        <div class="field">
+          <label>Nom complet</label>
+          <input id="custName" placeholder="Ex: Salma Gharbi" />
+        </div>
+        <div class="field">
+          <label>Téléphone</label>
+          <input id="custPhone" placeholder="+216 98 000 111" />
+        </div>
+        <div class="field">
+          <label>Email (unique)</label>
+          <input id="custEmail" type="email" placeholder="salma@mail.tn" />
+        </div>
+        <button class="btn btn-dark" onclick="createCustomer()">Inscrire le client</button>
+      </div>
+
+      <div class="panel">
+        <h2>4. Attribuer une Carte</h2>
+        <div class="field">
+          <label>Client</label>
+          <select id="newCardCust"></select>
+        </div>
+        <div class="field">
+          <label>Établissement</label>
+          <select id="newCardEst"></select>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1">
+            <label>Type de fidélité</label>
+            <select id="newCardType">
+              <option value="STAMPS">Tampons (STAMPS)</option>
+              <option value="POINTS">Points (POINTS)</option>
+            </select>
+          </div>
+          <div class="field" style="width:130px">
+            <label>Objectif / Ratio</label>
+            <input id="newCardParam" type="number" min="1" value="8" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="issueCard()">Générer la carte + QR</button>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : HISTORIQUE GLOBAL -->
+    <section id="tab-history" class="panel hidden">
+      <h2>Journal Global des Transactions</h2>
+      <div id="globalTxList" class="tx-list"></div>
+    </section>
+  </main>
+
+  <script>
+    let appState = { establishments: [], customers: [], cards: [], transactions: [] };
+    let selectedCardId = null;
+
+    async function api(url, method = 'GET', payload = null) {
+      const opts = { method, headers: {} };
+      if (payload) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(payload);
+      }
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || ('Erreur HTTP ' + res.status));
+      }
+      return data;
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      box.className = 'toast show ' + (isError ? 'err' : 'ok');
+    }
+
+    function hideToast() {
+      document.getElementById('toast').className = 'toast';
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-pos').classList.toggle('hidden', name !== 'pos');
+      document.getElementById('tab-manage').classList.toggle('hidden', name !== 'manage');
+      document.getElementById('tab-history').classList.toggle('hidden', name !== 'history');
+    }
+
+    async function refreshState() {
+      appState = await api('/api/state');
+      if (!selectedCardId && appState.cards.length > 0) {
+        selectedCardId = appState.cards[0].id;
+      }
+      renderStats();
+      renderSelectors();
+      renderSelectedCard();
+      renderGlobalHistory();
+    }
+
+    function renderStats() {
+      document.getElementById('statsBar').innerHTML = `
+        <span class="stat-pill">${appState.establishments.length} Établissements</span>
+        <span class="stat-pill">${appState.customers.length} Clients</span>
+        <span class="stat-pill">${appState.cards.length} Cartes</span>
+        <span class="stat-pill">${appState.transactions.length} Transactions</span>
+      `;
+    }
+
+    function renderSelectors() {
+      const cardSel = document.getElementById('cardSelector');
+      cardSel.innerHTML = appState.cards.map(c =>
+        `<option value="${c.id}" ${c.id === selectedCardId ? 'selected' : ''}>
+          ${c.customerName} — ${c.establishmentName} (${c.cardType}: ${c.balance} ${c.unitLabel})
+        </option>`
+      ).join('');
+
+      const estOpts = appState.establishments.map(e =>
+        `<option value="${e.id}">${e.name} (${e.city})</option>`
+      ).join('');
+      document.getElementById('rewEst').innerHTML = estOpts;
+      document.getElementById('newCardEst').innerHTML = estOpts;
+
+      document.getElementById('newCardCust').innerHTML = appState.customers.map(c =>
+        `<option value="${c.id}">${c.fullName} (${c.email})</option>`
+      ).join('');
+    }
+
+    function onSelectCard() {
+      selectedCardId = document.getElementById('cardSelector').value;
+      renderSelectedCard();
+    }
+
+    function selectByQrInput() {
+      const val = document.getElementById('qrInput').value.trim().toUpperCase();
+      const found = appState.cards.find(c => c.qrToken === val || c.id === val);
+      if (!found) {
+        showToast('Aucune carte locale pour ' + val + ' — vérifiez le code.', true);
+        return;
+      }
+      selectedCardId = found.id;
+      renderSelectors();
+      renderSelectedCard();
+      showToast('Carte chargée : ' + found.customerName);
+    }
+
+    function renderSelectedCard() {
+      const card = appState.cards.find(c => c.id === selectedCardId);
+      const preview = document.getElementById('cardPreview');
+      const rewardsBox = document.getElementById('rewardsContainer');
+      const txBox = document.getElementById('cardTxList');
+
+      if (!card) {
+        preview.innerHTML = '<p class="muted">Aucune carte disponible.</p>';
+        rewardsBox.innerHTML = '';
+        txBox.innerHTML = '';
+        return;
+      }
+
+      document.getElementById('qrInput').value = card.qrToken;
+      document.getElementById('cardIdBadge').textContent = card.id;
+      document.getElementById('earnLabel').textContent = card.cardType === 'STAMPS'
+        ? 'Nombre de tampons à ajouter'
+        : `Montant dépensé en DT (1 DT = ${card.ruleParam} points)`;
+
+      let progressHtml = '';
+      if (card.cardType === 'STAMPS') {
+        const goal = card.ruleParam || 8;
+        const slots = [];
+        const filled = Math.min(card.balance, goal);
+        for (let i = 0; i < goal; i++) {
+          slots.push(`<div class="stamp-slot ${i < filled ? 'filled' : ''}">${i < filled ? '☕' : (i + 1)}</div>`);
+        }
+        progressHtml = `<div class="stamp-grid">${slots.join('')}</div>`;
+      } else {
+        const pct = Math.min(100, Math.round((card.balance / 300) * 100));
+        progressHtml = `
+          <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="font-size:12px;color:#e6d5c3;margin-top:6px">Ratio : ${card.ruleParam} pts / DT dépensé</div>
+        `;
+      }
+
+      preview.innerHTML = `
+        <div class="loyalty-card">
+          <div class="card-top">
+            <div>
+              <span class="card-tag">${card.cardType === 'STAMPS' ? 'CARTE À TAMPONS' : 'CARTE À POINTS'}</span>
+              <div style="font-size:18px;font-weight:800">${card.establishmentName}</div>
+              <div style="font-size:14px;color:#e6d5c3">${card.customerName}</div>
+              <div class="card-balance">${card.balance} <span style="font-size:16px;font-weight:600">${card.unitLabel}</span></div>
+            </div>
+            <div class="qr-box">
+              <img src="/api/qr?code=${encodeURIComponent(card.qrToken)}" alt="QR Code ${card.qrToken}" />
+              <div class="qr-code-text">${card.qrToken}</div>
+            </div>
+          </div>
+          ${progressHtml}
+        </div>
+      `;
+
+      const est = appState.establishments.find(e => e.id === card.establishmentId);
+      const rewards = est ? est.rewards : [];
+      rewardsBox.innerHTML = rewards.length === 0
+        ? '<p class="muted">Aucune récompense configurée pour cet établissement.</p>'
+        : rewards.map(r => `
+          <div class="item-row">
+            <div>
+              <strong>${r.title}</strong><br/>
+              <span class="muted">${r.cost} ${r.requiredCardType === 'STAMPS' ? 'tampons' : 'points'} (${r.requiredCardType})</span>
+            </div>
+            <button class="btn btn-sm btn-sage" onclick="redeem('${r.id}')">Échanger</button>
+          </div>
+        `).join('');
+
+      txBox.innerHTML = card.transactions.length === 0
+        ? '<p class="muted">Aucune transaction enregistrée.</p>'
+        : card.transactions.map(t => `
+          <div class="item-row">
+            <div>
+              <strong>${t.description}</strong><br/>
+              <span class="muted">${t.timestamp}</span>
+            </div>
+            <span class="${t.type === 'EARN' ? 'badge-earn' : 'badge-redeem'}">
+              ${t.type === 'EARN' ? '+' : '-'}${t.amount}
+            </span>
+          </div>
+        `).join('');
+    }
+
+    function renderGlobalHistory() {
+      const box = document.getElementById('globalTxList');
+      box.innerHTML = appState.transactions.length === 0
+        ? '<p class="muted">Aucune transaction.</p>'
+        : appState.transactions.map(t => `
+          <div class="item-row">
+            <div>
+              <strong>[${t.cardId}] ${t.description}</strong><br/>
+              <span class="muted">${t.timestamp}</span>
+            </div>
+            <span class="${t.type === 'EARN' ? 'badge-earn' : 'badge-redeem'}">
+              ${t.type === 'EARN' ? '+' : '-'}${t.amount}
+            </span>
+          </div>
+        `).join('');
+    }
+
+    async function submitEarn() {
+      try {
+        const res = await api('/api/cards/earn', 'POST', {
+          qrOrCardId: document.getElementById('qrInput').value,
+          amount: document.getElementById('earnAmount').value,
+          note: document.getElementById('earnNote').value
+        });
+        document.getElementById('earnNote').value = '';
+        showToast(res.message);
+        await refreshState();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function quickEarn(val) {
+      document.getElementById('earnAmount').value = val;
+      await submitEarn();
+    }
+
+    async function redeem(rewardId) {
+      try {
+        const res = await api('/api/cards/redeem', 'POST', {
+          qrOrCardId: document.getElementById('qrInput').value,
+          rewardId
+        });
+        showToast(res.message);
+        await refreshState();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function createEstablishment() {
+      try {
+        await api('/api/establishments', 'POST', {
+          name: document.getElementById('estName').value,
+          category: document.getElementById('estCat').value,
+          city: document.getElementById('estCity').value
+        });
+        document.getElementById('estName').value = '';
+        document.getElementById('estCity').value = '';
+        showToast('Établissement créé avec succès !');
+        await refreshState();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function createReward() {
+      try {
+        await api('/api/rewards', 'POST', {
+          establishmentId: document.getElementById('rewEst').value,
+          title: document.getElementById('rewTitle').value,
+          cardType: document.getElementById('rewType').value,
+          cost: document.getElementById('rewCost').value
+        });
+        document.getElementById('rewTitle').value = '';
+        showToast('Récompense ajoutée !');
+        await refreshState();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function createCustomer() {
+      try {
+        await api('/api/customers', 'POST', {
+          fullName: document.getElementById('custName').value,
+          phone: document.getElementById('custPhone').value,
+          email: document.getElementById('custEmail').value
+        });
+        document.getElementById('custName').value = '';
+        document.getElementById('custPhone').value = '';
+        document.getElementById('custEmail').value = '';
+        showToast('Client inscrit !');
+        await refreshState();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function issueCard() {
+      try {
+        const res = await api('/api/cards', 'POST', {
+          customerId: document.getElementById('newCardCust').value,
+          establishmentId: document.getElementById('newCardEst').value,
+          cardType: document.getElementById('newCardType').value,
+          ruleParam: document.getElementById('newCardParam').value
+        });
+        selectedCardId = res.id;
+        showToast('Carte ' + res.qrToken + ' générée !');
+        await refreshState();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    refreshState().catch(err => showToast(err.message, true));
+  </script>
+</body>
+</html>
